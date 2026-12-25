@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## 1.0.2 — Pending release
 
 - Prevent accidental score-note deletion on time-signature changes: preserve measure positions, confirm incompatible events, and keep Undo available.

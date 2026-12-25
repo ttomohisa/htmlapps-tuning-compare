@@ -266,3 +266,7 @@ npm test --prefix tests
 The jsdom dependency is test-only; generated HTML has no runtime dependencies.
 
 WAV export is limited to five minutes per tuning and an estimated 256 MiB working-memory budget. Combined A/B exports can reach the memory limit earlier. Shorten the score, select one tuning, or use 44.1 kHz when prompted; the project remains editable.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.

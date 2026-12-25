@@ -12,7 +12,7 @@
 
 The app continues to follow the current `htmlapps-template` shell:
 
-- template header and version badge
+- app name and controls in the template header, version in the desktop footer and Help
 - APP / HELP markers
 - canonical favicon/app-icon pipeline
 - dialogs and Toast pattern
@@ -425,7 +425,7 @@ Future additions are optional and must not weaken the v1.0.0 local-first compari
 - A newer file selection invalidates older pending reads and confirmations. Import replacement clears prior score Undo/Redo history only after validation and confirmation.
 - WAV export captures A and B frequencies, timing, timbre and gain together before asynchronous rendering. Edits during rendering affect the next export; the current file consistently uses its starting snapshot. Duplicate export remains disabled through score/language rerenders and recovers after completion or failure.
 - PCM remains mono 16-bit, at 44.1 or 48 kHz, with the same shared gain and 0.6-second A/B gap. Explicit-rest timing and tuning algorithms are unchanged.
-- The header shows v1.0.1. Language destinations use EN / JA, with current-UI-language accessible labels and titles describing the destination. Language and Help controls have at least 44 × 44 CSS-pixel hit targets, and the version badge stays visible while the title may truncate at narrow widths. The existing local-processing badge remains accurate.
+- The desktop footer shows the current version. Language destinations use EN / JA, with current-UI-language accessible labels and titles describing the destination. Language and Help controls have at least 44 × 44 CSS-pixel hit targets, and these controls stay visible while the title may truncate at narrow widths. The existing local-processing badge remains accurate.
 - The permanent regression suite runs with `npm ci --prefix tests && npm test --prefix tests`; no npm package is loaded by the released app.
 
 WAV allocation is preflighted before creating any OfflineAudioContext. Limits are five minutes of score per tuning and a conservative 256 MiB estimate covering both mono AudioBuffers and Float32 copies, combined output, PCM16 buffer and possible Blob copy. The memory limit uses the actual selected 44.1/48 kHz rate and A/B target; combined output can reach the limit earlier. Exceeding either limit leaves the project editable and asks the user to shorten the score, select one tuning, or lower the sample rate.
@@ -448,3 +448,10 @@ At the existing 600px smartphone navigation breakpoint, hide only the informatio
 - Keep user-facing READMEs and in-app Help in sync with the supported workflows. Regenerate representative Japanese desktop/mobile and English desktop screenshots after UI changes before public release.
 - After a merge to `main`, the release workflow must verify the stable SemVer from `app.config.json`, rebuild, run regression tests, create an immutable `v1.0.2` tag on the validated commit and attach both standalone HTML variants to GitHub Release. Do not tag or publish from the PR branch.
 
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

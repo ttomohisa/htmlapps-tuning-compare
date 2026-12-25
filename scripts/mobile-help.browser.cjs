@@ -26,7 +26,7 @@ async function main() {
             await page.locator('#helpButton').waitFor();
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             assert.equal(await page.locator('[data-i18n="localBadge"]').textContent(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
-            assert.equal(await page.locator('.local-badge').isVisible(), width > 600, label + ': mobile badge hidden, desktop badge visible');
+            assert.equal(await page.locator('.local-badge').isVisible(), page.viewportSize().width > 820 && (width > 600), label + ': mobile badge hidden, desktop badge visible');
             if (width > 600) {
               assert.ok(await page.locator('.local-badge').evaluate(el => {
                 const box = el.getBoundingClientRect();
@@ -36,7 +36,7 @@ async function main() {
                   && [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1);
               }), label + ': badge text fits');
             }
-            assert.equal(await page.locator('footer').isVisible(), width > 600, label);
+            assert.equal(await page.locator('footer').isVisible(), page.viewportSize().width > 820, label);
             assert.equal(await page.locator('.app-mobile-bottom-bar').isVisible(), width <= 600, label + ': functional navigation preserved');
             assert.equal(await page.locator('.page-intro').isVisible(), true, label + ': intro shown before tab selection');
             assert.equal(await page.locator('#projectDataPanel').getAttribute('open'), null, label + ': project tools closed on arrival');
