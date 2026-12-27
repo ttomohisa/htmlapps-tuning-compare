@@ -3,7 +3,7 @@
 [![Validate standalone HTML](https://github.com/ttomohisa/htmlapps-tuning-compare/actions/workflows/build-standalone.yml/badge.svg)](https://github.com/ttomohisa/htmlapps-tuning-compare/actions/workflows/build-standalone.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Single HTML](https://img.shields.io/badge/distribution-single%20HTML-0ea5e9)](https://ttomohisa.github.io/htmlapps-tuning-compare/)
-[![Version](https://img.shields.io/badge/version-v1.0.2-16624F)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.0.3-16624F)](CHANGELOG.md)
 
 [日本語版 README](README.ja.md)
 
@@ -270,3 +270,7 @@ WAV export is limited to five minutes per tuning and an estimated 256 MiB workin
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
+
+## v1.0.3
+
+Pending project edits are saved on exit. If storage fails, retry or download your project as JSON. The app name stays available as the main heading while you work. Listening tips and the A and B slots now have distinct names for assistive technology. Press Tab to focus the frequency table and scroll with the keyboard.
