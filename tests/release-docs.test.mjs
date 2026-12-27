@@ -15,7 +15,7 @@ const changelog = read('CHANGELOG.md');
 const offline = read('VERIFY_OFFLINE.md');
 
 test('release version and changelog agree across documentation', () => {
-  assert.equal(config.version, '1.0.2');
+  assert.equal(config.version, '1.0.3');
   assert.match(spec, new RegExp('\\*\\*Version:\\*\\* ' + config.version.replace(/\./g, '\\.')));
   assert.match(changelog, new RegExp('^## ' + config.version.replace(/\./g, '\\.') + '\\b', 'm'));
   for (const [name, text] of [['English README', en], ['Japanese README', ja]]) {

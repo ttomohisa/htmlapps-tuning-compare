@@ -3,7 +3,7 @@
 [![Validate standalone HTML](https://github.com/ttomohisa/htmlapps-tuning-compare/actions/workflows/build-standalone.yml/badge.svg)](https://github.com/ttomohisa/htmlapps-tuning-compare/actions/workflows/build-standalone.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Single HTML](https://img.shields.io/badge/distribution-single%20HTML-0ea5e9)](https://ttomohisa.github.io/htmlapps-tuning-compare/)
-[![Version](https://img.shields.io/badge/version-v1.0.2-16624F)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.0.3-16624F)](CHANGELOG.md)
 
 [English README](README.md)
 
@@ -274,3 +274,7 @@ WAV出力は各音律5分まで、作業メモリの見積もり256 MiBまでで
 ## バージョンとライセンス
 
 ヘルプの「アプリ情報」で、このファイルの版、生成日時（UTC）、本体のライセンス全文とソースコードの入手先を確認できます。画面幅が820px以下のときも同じ場所から開けます。「バージョン情報をコピー」に含まれるのは公開ビルド情報だけです。入力内容やファイル名は含みません。同梱ソフトウェア・素材の利用条件は、各項目の原文と帰属表示をご確認ください。
+
+## v1.0.3
+
+再読み込み直前の編集も保存します。端末に保存できないときは再試行やプロジェクトJSONの保存ができます。操作中も、アプリ名をページの主見出しとして見出し一覧から探せます。支援技術で聞きどころと比較対象のA・Bを区別できるよう、まとまりごとに名前を付けました。Tabキーで周波数の比較表に移動し、キーボードでスクロールできます。

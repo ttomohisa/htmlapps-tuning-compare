@@ -3,7 +3,7 @@
 ## 1. Product identity
 
 - **Name:** Tuning Compare / 音律聞き比べ
-- **Version:** 1.0.2 (release candidate; tag and GitHub Release are created after merge)
+- **Version:** 1.0.3 (release candidate; tag and GitHub Release are created after merge)
 - **Current milestone:** Formal Release
 - **Purpose:** Compare tuning A and B by ear and by frequency/cents, edit a short score, export WAV audio, and save the full project locally.
 - **Release artifacts:** `dist/index.html`, `dist/index.self-extract.html`, and repository-root `tuning-compare.html`.
@@ -455,3 +455,7 @@ At the existing 600px smartphone navigation breakpoint, hide only the informatio
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
+
+## v1.0.3 — Interaction requirements
+
+Pending project edits are saved on exit. If storage fails, retry or download your project as JSON. The app name stays available as the main heading while you work. Listening tips and the A and B slots now have distinct names for assistive technology. Press Tab to focus the frequency table and scroll with the keyboard.

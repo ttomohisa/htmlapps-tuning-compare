@@ -54,7 +54,7 @@ async function checkDesktop(browser, file, lang) {
       await jsonDownload.saveAs(jsonPath);
       const json = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
       assert.equal(json.kind, 'browser-kitty.tuning-compare-project');
-      assert.equal(json.appVersion, '1.0.2');
+      assert.equal(json.appVersion, '1.0.3');
       assert.ok(json.project?.score && json.project?.abCompare && json.project?.wavExport,
         'JSON project payload must retain complete state');
 

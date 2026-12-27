@@ -342,3 +342,35 @@ test('treble clefs use embedded vector paths with clear positions apart from tim
   assert.ok(app.document.querySelector('.project-data-actions .project-action-import'));
  }finally{app.close();}
 });
+
+test('flush pending project edits once and offer a JSON backup after a storage failure', async () => {
+  const app=loadApp();
+  try {
+    const { window:w, document:doc }=app;
+    const key='tuning-compare:settings', field=doc.querySelector('#projectFilename');
+    const change=value=>{ field.value=value; field.dispatchEvent(new w.Event('input',{bubbles:true})); };
+    const leave=()=>w.dispatchEvent(new w.Event('pagehide'));
+    change('one'); leave();
+    assert.equal(JSON.parse(w.localStorage.getItem(key)).projectFilename,'one');
+
+    w.localStorage.setItem(key,'{"projectFilename":"newer"}');
+    leave();
+    assert.equal(JSON.parse(w.localStorage.getItem(key)).projectFilename,'newer');
+
+    const write=w.Storage.prototype.setItem;
+    w.Storage.prototype.setItem=function(k,v) {
+      if(k===key) throw new w.DOMException('Full','QuotaExceededError');
+      return write.call(this,k,v);
+    };
+    change('final edit'); leave();
+    assert.equal(doc.querySelector('#autosaveFailure').hidden,false);
+    assert.equal(JSON.parse(w.localStorage.getItem(key)).projectFilename,'newer');
+    doc.querySelector('#savePendingProject').click();
+    assert.equal(JSON.parse(await app.downloads.at(-1).blob.text()).project.projectFilename,'final edit');
+    w.Storage.prototype.setItem=write;
+    doc.querySelector('#retrySaveProject').click();
+    assert.equal(doc.querySelector('#autosaveFailure').hidden,true);
+    assert.equal(JSON.parse(w.localStorage.getItem(key)).projectFilename,'final edit');
+    assert.deepEqual(app.errors,[]);
+  } finally { app.close(); }
+});
