@@ -25,6 +25,13 @@ Run these steps on the readable HTML and the self-extracting variant, in both Ja
 6. On a phone, visit Compare, Score, Tuning and Sound using the bottom bar. Confirm no horizontal page overflow or covered final controls. Expand the project section and verify that import/export buttons are reachable above the bottom bar when scrolled into view.
 7. Check language changes, the Help dialog's last paragraph, keyboard focus, the top-right controls, and the offline Network panel. Generated WAV and JSON files must never be uploaded by the application.
 
+### Tuning and score regressions
+
+- Set the Tuning reference to 432 Hz and audition A4. Clear the field or enter 0, 19 or 20001, then switch languages. Check the inline error and dashes. The row, note shortcut and copy-to-custom actions must be disabled and the single-note value must stay at 432. Re-enter 435 and check A4.
+- With A set to 10000 Hz and B to 440 Hz, enter A4 and C6 at the same beat. A playback and WAV export including A must reject the whole chord without changing it. Play and export B alone. Enter `test.wav` next to the fixed suffix and verify the saved name is `test.wav`.
+- In a copy of the exported JSON, extend the first event over the next one. Check that import is rejected before confirmation and the current project survives a reload. An event ending exactly at the next start must import. If testing a legacy autosave with overlaps, use a fresh browser profile. Verify the warning and disabled playback and WAV controls until the overlap is repaired, including after Undo.
+- On desktop and at 320 × 640 and 360 × 740, select a note, chord and rest in turn. Change the input duration and check the selection is unchanged. Change the selected duration, undo and redo. A collision or measure overrun must leave the duration unchanged and explain why. On a phone, check the selected notes stay above the editor even at the bottom of the staff.
+
 The repo's optional WebRTC component is **not used by Tuning Compare** and is not part of this application's release test.
 
 

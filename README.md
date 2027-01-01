@@ -3,7 +3,7 @@
 [![Validate standalone HTML](https://github.com/ttomohisa/htmlapps-tuning-compare/actions/workflows/build-standalone.yml/badge.svg)](https://github.com/ttomohisa/htmlapps-tuning-compare/actions/workflows/build-standalone.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Single HTML](https://img.shields.io/badge/distribution-single%20HTML-0ea5e9)](https://ttomohisa.github.io/htmlapps-tuning-compare/)
-[![Version](https://img.shields.io/badge/version-v1.0.3-16624F)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.0.4-16624F)](CHANGELOG.md)
 
 [日本語版 README](README.ja.md)
 
@@ -82,7 +82,7 @@ Reference note and reference frequency are stored per tuning. The just-intonatio
 
 Choose a major third, perfect fifth, or major triad, then select the root note.
 
-Use **Play A** and **Play B** to hear the same notes with either tuning. The comparison table shows the frequency on each side and the difference in cents.
+Use **Play A** and **Play B** to hear the same notes with either tuning. The comparison table shows the frequency on each side and the difference in cents. Press Tab to focus the table and use the arrow keys to scroll. A, B and the listening tips have separate screen reader labels.
 
 ### 3. Edit the score
 
@@ -104,6 +104,7 @@ Current score features:
 - Selected-chord pitch lane for easier note addition
 - Horizontal rest dragging
 - Input duration changes apply only to the next note/rest
+- Select a note, chord or rest and use **Selected duration** to change its length in place. Undo and Redo apply to the whole event. A duration that would cross a barline or overlap another event leaves the original length intact.
 - Empty horizontal space does not add silence; only explicit rests do
 - Same-position ♭ / ♮ / ♯ input replaces that note's accidental instead of leaving a duplicate natural note
 - Undo / Redo
@@ -114,7 +115,7 @@ On desktop, the score uses two measures per system. On smartphones, it wraps to 
 
 ### 4. Inspect or edit a tuning
 
-The tuning table shows note frequencies and related values.
+The tuning table shows note frequencies and related values. Enter a reference frequency from 20 to 20,000 Hz. An empty or out-of-range field shows an error and dashes in the table. Correct the reference to use auditions, note shortcuts and **Copy current values to Custom** again. Your single-note and custom values are preserved.
 
 Custom tuning can be edited as:
 
@@ -136,13 +137,17 @@ WAV output uses mono 16-bit PCM at 44.1 kHz or 48 kHz. WAV rendering uses the sa
 
 The A and B sides use the same sound and gain conditions. The app does not normalize A and B independently. A-only and B-only exports validate and render only the selected tuning.
 
+If any note, including one pitch of a chord, falls outside 20–20,000 Hz, playback and export stop before producing audio. Check the chosen tuning or change the pitch. Edit the filename next to the fixed `.wav` suffix. Typing the extension yourself also produces a single `.wav` ending.
+
 ### 6. Save or restore a project
 
 Open the **Tuning** section and expand **Save or load a project** beneath the tuning table. This optional section is collapsed by default; its filename and import/export controls appear when opened.
 
 Project JSON stores the editable project state, including the score and tuning settings. Audio data is not embedded in the JSON.
 
-The app also saves the current project state locally in the browser so it can be restored on the next visit unless site data has been cleared.
+The browser autosaves your project and tries to save pending edits when you leave the page. If saving fails, choose **Retry** or **Save JSON**. Clearing browser site data can erase autosaves.
+
+Overlapping notes, chords or rests in a JSON file prevent import. Consecutive events may share an endpoint. If an older autosave contains overlaps, a warning appears and you can move, shorten or delete the conflicting events. Playback and WAV export become available again once all overlaps are resolved.
 
 Edit the JSON filename before exporting. The `.json` extension is added automatically. Imports up to 1 MiB are validated before replacement; invalid files and canceled imports leave your current project unchanged. Older schema-v1 files remain supported. WAV exports use a snapshot of the selected tuning side(s), score, and sound settings at the moment export begins, so edits during rendering apply to your next export.
 
@@ -159,7 +164,9 @@ It uses bottom navigation for:
 
 The score wraps by measure and touch targets are enlarged where needed. A compact fixed bar above the mobile bottom navigation keeps **Note / Rest**, **duration**, and **♭ / ♮ / ♯** controls available at all times on the Score page. Those duplicated controls are hidden from the upper score toolbar on phones. Duration labels switch to **Whole/Half/Quarter/Eighth/Sixteenth rest** while Rest mode is active. When a note or chord is selected, one-tap **+ 3rd below** / **+ 3rd above** helpers make chord entry easier on touch screens. Tapping an empty staff position while something is selected dismisses the selection first. The sample-score panel is collapsed by default.
 
-![Tuning Compare mobile screenshot](assets/screenshot-mobile.png)
+Swipe vertically on empty staff to scroll. The selection bar above the input tools changes the selected event’s duration. The active position stays in view when the bar opens.
+
+![Selected chord and duration controls on the phone score page](assets/screenshot-mobile.png)
 
 ## Publish with GitHub Pages
 
@@ -270,7 +277,3 @@ WAV export is limited to five minutes per tuning and an estimated 256 MiB workin
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
-
-## v1.0.3
-
-Pending project edits are saved on exit. If storage fails, retry or download your project as JSON. The app name stays available as the main heading while you work. Listening tips and the A and B slots now have distinct names for assistive technology. Press Tab to focus the frequency table and scroll with the keyboard.

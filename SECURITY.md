@@ -57,4 +57,4 @@ Before adding or upgrading a package:
 
 ## Project import limits
 
-Project JSON stays local. Files above 1 MiB and invalid schemas, settings, or score events are rejected before project replacement. Import confirmation is required; cancel leaves the current project intact. A newer file selection invalidates stale reads and confirmations. Export names keep Unicode but strip path/control characters and preserve the required extension.
+Project JSON stays local. Files above 1 MiB and invalid schemas, settings or score events are rejected before confirmation. Validation checks for overlapping events regardless of their order in the file. Canceling import keeps the current project intact. A newer file selection invalidates stale reads and confirmations. Older autosaves with overlapping events can be repaired in the editor. Playback and WAV export stay blocked until the overlaps are resolved. Export names keep Unicode, replace path and control characters and preserve the required extension.
