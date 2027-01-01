@@ -159,7 +159,8 @@ test('oversized WAV duration is rejected before allocation without deleting the 
  const app=loadApp();try{
   let contexts=0;app.window.OfflineAudioContext=class{constructor(){contexts++;throw new Error('Test refuses allocation');}};
   app.api.scoreState.tempo=30;app.document.querySelector('#scoreTempo').value='30';
-  app.api.scoreState.events=Array.from({length:1024},(_,i)=>({id:i+1,start:0,duration:4,rest:false,notes:[{note:'A4'}]}));
+  // Exceed the editor's length limit without tripping the overlap guard before the WAV budget check.
+  app.api.scoreState.events=Array.from({length:1024},(_,i)=>({id:i+1,start:i*4,duration:4,rest:false,notes:[{note:'A4'}]}));
   await app.api.exportScoreWav();assert.equal(contexts,0);assert.equal(app.api.scoreState.events.length,1024);
   assert.match(app.document.querySelector('#wavExportStatus').textContent,/5 minutes/);assert.equal(app.document.querySelector('#exportWavButton').hasAttribute('aria-busy'),false);assert.equal(app.document.querySelector('#exportWavButton').disabled,false);
   app.api.scoreState.events.length=1;await app.api.exportScoreWav();assert.equal(contexts,1);assert.equal(app.downloads.length,0);

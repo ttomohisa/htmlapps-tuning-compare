@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
-export function loadApp() {
+export function loadApp({ beforeParse } = {}) {
   const config = JSON.parse(fs.readFileSync(new URL('../app.config.json', import.meta.url)));
   let html = fs.readFileSync(process.env.TEST_HTML || new URL('../src/index.template.html', import.meta.url), 'utf8')
     .replace('__APP_CONFIG_JSON__', JSON.stringify(config)).replace('__BUILD_MANIFEST_JSON__', '{}').replace('__EMBEDDED_ASSET_BUNDLE_JSON__', '{}');
@@ -17,6 +17,7 @@ export function loadApp() {
     w.URL.createObjectURL = blob => { w.lastBlob = blob; return 'blob:test'; };
     w.URL.revokeObjectURL = () => {};
     w.HTMLAnchorElement.prototype.click = function() { downloads.push({ filename: this.download, blob: w.lastBlob }); };
+    beforeParse?.(w);
   }});
   if (!dom.window.testApi) throw errors[0] || new Error('App did not initialize');
   return { window: dom.window, api: dom.window.testApi, document: dom.window.document, errors, downloads, close: () => dom.window.close() };

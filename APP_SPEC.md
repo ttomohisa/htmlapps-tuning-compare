@@ -3,8 +3,7 @@
 ## 1. Product identity
 
 - **Name:** Tuning Compare / 音律聞き比べ
-- **Version:** 1.0.3 (release candidate; tag and GitHub Release are created after merge)
-- **Current milestone:** Formal Release
+- **Version:** 1.0.4
 - **Purpose:** Compare tuning A and B by ear and by frequency/cents, edit a short score, export WAV audio, and save the full project locally.
 - **Release artifacts:** `dist/index.html`, `dist/index.self-extract.html`, and repository-root `tuning-compare.html`.
 
@@ -50,6 +49,8 @@ Each A/B slot keeps independently editable:
 - custom frequencies
 
 Reference note, reference frequency, and tonic remain selectable even when the current tuning type does not use all of them. This lets users prepare the next tuning setting before switching type.
+
+The independent Tuning inspector requires a reference frequency from 20 through 20,000 Hz. While the field is empty or out of range, show a local error and dashes for unavailable values, including after a language change. Block table auditions, note shortcuts and copying to Custom. Keep the previous single-note value and custom frequencies intact. Correcting the field recalculates the table. Manual frequency entry and A/B comparison remain independent.
 
 ## 5. A/B playback
 
@@ -167,6 +168,8 @@ Changing the score input duration is a **next-input setting** and must not modif
 - the fixed smartphone duration control updates only the next input duration
 - the selected-event editor has its own duration control for explicitly changing the selected event
 - selecting a new input duration while an event remains selected must leave that event unchanged
+- editing a selected note, chord or rest preserves its start and pitches and creates one Undo step
+- a change that would cross a measure boundary or overlap another event leaves the previous duration and history intact and explains why
 
 Accidental tools follow the same input-tool model. The selected accidental is used for the next note and for explicit accidental application to an existing note.
 
@@ -223,11 +226,11 @@ The runtime-initialization fix must ensure the playback buttons are actually bou
 Before playback:
 
 - at least one audible score event must exist
-- resolved frequencies must be valid
+- every pitch of every sounding event must resolve to 20–20,000 Hz for the requested tuning. Live playback and WAV export reject the entire request before scheduling or rendering if even one pitch is invalid. Rests remain silent and an unused tuning never blocks a single-side request.
 
 Playback uses the Web Audio timeline and the current timbre / volume / attack / release settings.
 
-The playback cursor follows all four measures and moves between systems correctly.
+The playback cursor follows the configured measures and moves between systems correctly.
 
 ## 17. Sample scores
 
@@ -249,10 +252,11 @@ The sample-score panel is a collapsible disclosure and is **closed by default** 
 On smartphone widths, the primary score input controls stay available while the user scrolls through a multi-system score.
 
 - a compact score-input bar is fixed directly above the mobile bottom navigation while the Score page is active
-- Note / Rest, duration, accidental, and tempo remain reachable without scrolling back to the top of the Score page
+- Note / Rest, duration and accidental remain reachable without scrolling back to the top of the Score page
 - the fixed quick bar must not cover score content or create page-level horizontal scrolling
 - playback controls keep a visible vertical gap below the score canvas
 - the fixed selected-event editor stacks above the fixed quick bar, and both must avoid covering score content
+- reserve space for both bars and the navigation. Keep the active input or selection visible when the editor opens, including at 320 × 640 and 360 × 740. The playback and WAV controls must scroll fully into view.
 
 ## 19. Mobile score control deduplication and selection dismissal
 
@@ -365,6 +369,8 @@ The same collision rule applies to dragging and duplicating events. A new event 
 
 Changing the time signature preserves relative event positions within each measure. When an existing event no longer fits, the app asks before deleting it, and the confirmed operation is Undoable.
 
+Apply the same non-overlap rule to project JSON before asking for confirmation, regardless of event order. A chord occupies one interval. Adjacent intervals may share an endpoint. If an older autosave contains overlaps, keep all events available for repair, display a warning and block score playback and WAV export until the conflicts are resolved. Undoing a repair restores the warning and the block.
+
 ## Release acceptance criteria
 
 - A/B reference-note and tonic dropdowns are populated and selectable
@@ -380,7 +386,7 @@ Changing the time signature preserves relative event positions within each measu
 - A/B tuning comparison and comparison target are sibling sections at the same workspace hierarchy
 - chords use a shared stem
 - score playback works for A and B
-- score has four measures
+- the score starts with four measures and supports 1–16
 - note dragging changes pitch/time and is Undoable
 - rest input does not silently overwrite notes
 - sixteenth-note and sixteenth-rest input use quarter-beat snapping in 4/4
@@ -407,7 +413,12 @@ Changing the time signature preserves relative event positions within each measu
 - a whole note/rest extending outside 3/4 is rejected
 - changing 4/4 to 3/4 preserves relative positions where possible and confirms any required event deletion; Undo restores the previous state
 - standalone build and repository validation pass
-- app version is consistently 1.0.2 in config and generated UI
+- the generated UI and project metadata use the version in `app.config.json`
+- the selected duration can be changed independently on desktop and smartphone, including Undo and Redo
+- the inspector never substitutes 440 Hz for an invalid reference and playback never drops invalid pitches
+- JSON import rejects overlapping events without replacing the project and autosave recovery allows repair
+- both languages provide localized accessible names for score and audition tools and manual version copying
+- WAV and JSON filenames show a fixed suffix and accept a typed extension without duplicating it
 - Japanese and English UI complete the core compare → score → WAV / JSON flow
 - release screenshots include current Japanese desktop/mobile and English desktop UI
 - favicon and header app icon use the same canonical SVG
@@ -434,7 +445,7 @@ WAV allocation is preflighted before creating any OfflineAudioContext. Limits ar
 
 At the existing 600px smartphone navigation breakpoint, hide only the informational page footer. Keep the functional bottom navigation and its actions unchanged. The existing local-processing label remains `Fully local processing` in English.
 
-## v1.0.2 release candidate: reliability and interface contract
+## v1.0.2 reliability and interface contract
 
 - Keep A and B independent. Invalid A/B reference frequencies remain visibly invalid rather than silently falling back to 440 Hz. One-sided WAV exports validate and render only their selected side.
 - Cancel pending audio starts after Stop or a newer play request. WAV exports retain an immutable snapshot of the selected tuning side(s), score timing and audio settings until completion; user edits affect the next export.
@@ -446,7 +457,7 @@ At the existing 600px smartphone navigation breakpoint, hide only the informatio
 - The project JSON export/import UI lives under the collapsed-by-default `<details id="projectDataPanel">` in the Tuning section. Expanding it exposes the editable filename, export/import actions, status messages and import confirmation. Existing project format and autosave behavior remain unchanged.
 - The one-file readable and self-extracting builds must remain offline-capable. The application does not send user data to an external server; preserve `connect-src 'none'` and retain the Noto Music glyph notice in `THIRD_PARTY_NOTICES.md`.
 - Keep user-facing READMEs and in-app Help in sync with the supported workflows. Regenerate representative Japanese desktop/mobile and English desktop screenshots after UI changes before public release.
-- After a merge to `main`, the release workflow must verify the stable SemVer from `app.config.json`, rebuild, run regression tests, create an immutable `v1.0.2` tag on the validated commit and attach both standalone HTML variants to GitHub Release. Do not tag or publish from the PR branch.
+- After a merge to `main`, the release workflow must verify the stable SemVer from `app.config.json`, rebuild, run regression tests, create an immutable version tag on the validated commit and attach both standalone HTML variants to GitHub Release. Do not tag or publish from the PR branch.
 
 ## Offline application information
 

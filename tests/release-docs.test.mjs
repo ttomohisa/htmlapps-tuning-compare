@@ -15,9 +15,11 @@ const changelog = read('CHANGELOG.md');
 const offline = read('VERIFY_OFFLINE.md');
 
 test('release version and changelog agree across documentation', () => {
-  assert.equal(config.version, '1.0.3');
+  assert.match(config.version, /^\d+\.\d+\.\d+$/);
   assert.match(spec, new RegExp('\\*\\*Version:\\*\\* ' + config.version.replace(/\./g, '\\.')));
-  assert.match(changelog, new RegExp('^## ' + config.version.replace(/\./g, '\\.') + '\\b', 'm'));
+  assert.equal(changelog.match(/^## (\d+\.\d+\.\d+)\b/m)?.[1], config.version, 'latest version in the changelog');
+  assert.match(config.description, /1–16 measures/);
+  assert.match(config.descriptionJa, /1〜16小節/);
   for (const [name, text] of [['English README', en], ['Japanese README', ja]]) {
     assert.ok(text.includes('badge/version-v' + config.version + '-'), name + ' version badge is stale');
   }

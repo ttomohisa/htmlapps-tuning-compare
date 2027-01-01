@@ -1,15 +1,21 @@
 # Changelog
 
-## 1.0.3 - 2026-12-27
+## 1.0.4 — 2027-01-01
+
+- Show a field error for an invalid Tuning reference and pause auditions and note shortcuts until the value is corrected. Switching languages keeps the invalid value visible.
+- Check every score pitch before playback or WAV export. An out-of-range chord tone stops the entire request for the selected tuning.
+- Reject overlapping project events before confirmation. Older autosaves with overlaps remain editable with a warning until repaired.
+- Change a selected note, chord or rest with a separate duration selector. Undo and Redo preserve the start position and pitches.
+- Keep the active staff position and Undo action visible above the phone controls. Swipe vertically on empty staff to scroll.
+- Localize score, sound and version information labels, show the fixed WAV extension and update Help in both languages.
+
+## 1.0.3 — 2026-12-27
 
 - Pending project edits are saved on exit. If storage fails, retry or download your project as JSON. The app name stays available as the main heading while you work. Listening tips and the A and B slots now have distinct names for assistive technology. Press Tab to focus the frequency table and scroll with the keyboard.
-
-## Unreleased
-
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 
-## 1.0.2 — Pending release
+## 1.0.2 — 2026-11-21
 
 - Prevent accidental score-note deletion on time-signature changes: preserve measure positions, confirm incompatible events, and keep Undo available.
 - Reject overlapping score inputs and drags instead of silently overwriting notes, and disable four-beat note/rest input in 3/4.

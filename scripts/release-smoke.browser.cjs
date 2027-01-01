@@ -1,5 +1,5 @@
 'use strict';
-// Release-candidate smoke checks against the actual generated HTML in Chromium.
+// Smoke checks against the actual generated HTML in Chromium.
 // Offline browser operation, file download/import and cross-format checks run without network APIs.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,7 +12,7 @@ const out = path.join(root, 'test-results', 'release-smoke');
 fs.mkdirSync(out, { recursive: true });
 
 async function newPage(browser, file, lang, viewport) {
-  const context = await browser.newContext({ locale: lang, viewport, acceptDownloads: true, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ locale: lang, viewport, hasTouch: viewport.width <= 600, acceptDownloads: true, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = [], network = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -36,7 +36,12 @@ async function checkDesktop(browser, file, lang) {
       file + ': project section must start folded');
     assert.equal(await page.locator('#projectFilename').isVisible(), false);
     if (file === 'dist/index.html') {
+      await page.locator('#abPreset').selectOption('majorTriad');
+      await page.locator('#abPlayB').click();
+      await page.locator('#abPlayB[aria-pressed="true"]').waitFor();
+      await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
       await page.screenshot({ path: path.join(out, lang === 'ja' ? 'screenshot.png' : 'screenshot-en.png'), animations: 'disabled' });
+      await page.locator('#abStop').click();
     }
 
     await page.locator('#projectDataTitle').click();
@@ -54,7 +59,7 @@ async function checkDesktop(browser, file, lang) {
       await jsonDownload.saveAs(jsonPath);
       const json = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
       assert.equal(json.kind, 'browser-kitty.tuning-compare-project');
-      assert.equal(json.appVersion, '1.0.3');
+      assert.equal(json.appVersion, require('../app.config.json').version);
       assert.ok(json.project?.score && json.project?.abCompare && json.project?.wavExport,
         'JSON project payload must retain complete state');
 
@@ -76,7 +81,8 @@ async function checkDesktop(browser, file, lang) {
       await page.locator('#abBReferenceFrequency').fill('0');
       await page.locator('#abBReferenceFrequency').dispatchEvent('change');
       await page.locator('#wavTarget').selectOption('a');
-      await page.locator('#wavFilename').fill('単独Aテスト');
+      assert.equal(await page.locator('#wavFilename + .filename-extension').textContent(), '.wav');
+      await page.locator('#wavFilename').fill('単独Aテスト.wav');
       const wavPending = page.waitForEvent('download', { timeout: 45000 });
       await page.locator('#exportWavButton').click();
       const wavDownload = await wavPending;
@@ -143,6 +149,15 @@ async function checkMobile(browser, lang) {
   try {
     assert.ok(await page.locator('.app-mobile-bottom-bar').isVisible());
     if (lang === 'ja') {
+      await page.locator('[data-mobile-key="score"]').tap();
+      await page.locator('#scoreSamplesTitle').tap();
+      await page.locator('[data-score-sample="scale"]').tap();
+      await page.locator('#scoreSamplesTitle').tap();
+      await page.locator('#scoreSvg .score-note-hitbox').nth(1).tap();
+      await page.locator('#scoreMobileThirdAbove').tap();
+      await page.locator('#scoreMobileSelectedDuration').selectOption('0.5');
+      await page.locator('#appToast.show').waitFor({ state: 'hidden' });
+      await page.locator('#scorePlayA').evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
       await page.screenshot({ path: path.join(out, 'screenshot-mobile.png'), animations: 'disabled' });
     }
     for (const target of ['score', 'tuning', 'sound', 'compare']) {
@@ -172,13 +187,66 @@ async function checkMobile(browser, lang) {
   } finally { await context.close(); }
 }
 
+async function checkPhoneScore(browser, lang, width, height) {
+  const { context, page, errors, network } = await newPage(browser, 'dist/index.html', lang, { width, height });
+  try {
+    await page.locator('[data-mobile-key="score"]').tap();
+    // Put the bottom staff at the edge of the visible area before opening the editor.
+    const staff = page.locator('#scoreSvg .score-hitbox').last();
+    await staff.evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    const box = await staff.boundingBox();
+    await page.touchscreen.tap(box.x + box.width * .06, box.y + box.height * .86);
+    await page.locator('#scoreMobileEditor').waitFor();
+    const checkSelection = async () => {
+      const [header, selection, editor, quick, nav] = await Promise.all([
+        '.app-header', '#scoreSvg .chord-selection', '#scoreMobileEditor', '.score-mobile-quick-tools', '#appMobileBottomBar'
+      ].map(selector => page.locator(selector).boundingBox()));
+      assert.ok(header.y + header.height <= selection.y && selection.y + selection.height <= editor.y,
+        'selected notes must be visible between the header and editor');
+      assert.ok(editor.y + editor.height <= quick.y && quick.y + quick.height <= nav.y && nav.y + nav.height <= height + 1);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow');
+    };
+    await checkSelection();
+    await page.locator('#scoreMobileQuickDuration').selectOption('0.5');
+    const duration = page.locator('#scoreMobileSelectedDuration');
+    assert.equal(await duration.inputValue(), '1', 'input duration must not resize a selected note');
+    await page.locator('#scoreMobileThirdAbove').tap();
+    await duration.selectOption('2');
+    assert.equal(await page.locator('#scoreSvg .note-head.open').count(), 2);
+    await checkSelection();
+    await page.locator('#scoreMobileDelete').tap();
+    await page.locator('#appToastAction').tap();
+    assert.equal(await page.locator('#scoreSvg .note-head.open').count(), 2, 'Undo restores the chord');
+    await page.locator('[data-mobile-key="tuning"]').tap();
+    assert.equal(await page.locator('#scoreMobileEditor').isVisible(), false);
+    await page.locator('[data-mobile-key="score"]').tap();
+    // Returning to the score redraws the staff on the next frame.
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await checkSelection();
+    await page.locator('#scorePlayA').tap();
+    await page.locator('#scorePlayA[aria-pressed="true"]').waitFor();
+    await page.locator('#scoreStop').tap();
+    await page.locator('#wavTarget').selectOption('a');
+    const download = page.waitForEvent('download');
+    await page.locator('#exportWavButton').tap();
+    assert.ok((await download).suggestedFilename().endsWith('.wav'));
+    assert.deepEqual(errors, []);
+    assert.deepEqual(network, []);
+    console.log('PASS phone score ' + lang + ' ' + width + 'x' + height);
+  } finally { await context.close(); }
+}
+
 async function main() {
   const browser = await chromium.launch();
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'tuning-compare.html']) {
       for (const lang of ['ja', 'en']) await checkDesktop(browser, file, lang);
     }
-    for (const lang of ['ja', 'en']) await checkMobile(browser, lang);
+    for (const lang of ['ja', 'en']) {
+      await checkMobile(browser, lang);
+      await checkPhoneScore(browser, lang, 360, 740);
+      await checkPhoneScore(browser, lang, 320, 640);
+    }
   } finally { await browser.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
